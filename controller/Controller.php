@@ -1,14 +1,20 @@
 <?php
 
+require __DIR__ . '/../config/conexao.php';
+
+// esse arquivo é so para a configiuração do controller 
 class Controller {
     public function Model($model) {
-        require '../model/' . $model . '.php';
-        $classe = '../model/' .  $model;
-        return new $classe();
+        global $pdo;
+
+        // carerega o model
+        require __DIR__ . '/../model/' . $model . '.php';
+        $classe = $model;
+        return new $classe($pdo);
     }
 
     public function view($view) {
-        require '../view' . $view . '.php';
+        require __DIR__ . '/../view/' . $view . '.php';
     }
 
     public function paginaNaoEncontrada() {
