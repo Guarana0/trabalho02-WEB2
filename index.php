@@ -1,7 +1,10 @@
 <?php
 
+session_start();
+
 require_once __DIR__ . '/controller/Controller.php';
 require_once __DIR__ . '/controller/PacoteController.php';
+require_once __DIR__ . '/controller/UsuarioController.php';
 
 $controller = $_GET['controller'] ?? 'pacote';
 $action = $_GET['action'] ?? 'index';
@@ -9,7 +12,14 @@ $action = $_GET['action'] ?? 'index';
 $rotas = [
     'pacote' => [
         'index' => 'index',
-        'mostrar' => 'mostrar'
+        'mostrar' => 'mostrar',
+        'criar' => 'criar',
+        'editar' => 'editar',
+        'deletar' => 'deletar'
+    ],
+    'usuario' => [
+        'login' => 'login',
+        'logout' => 'logout'
     ]
 ];
 
@@ -18,10 +28,15 @@ if (!isset($rotas[$controller][$action])) {
     exit('Página não encontrada.');
 }
 
-$pacoteController = new PacoteController();
+if ($controller === 'pacote') {
+    $instancia = new PacoteController();
 
-if ($action === 'mostrar') {
-    $pacoteController->$action($_GET['id'] ?? null);
-} else {
-    $pacoteController->$action();
+    if (in_array($action, ['mostrar', 'editar', 'deletar'], true)) {
+        $instancia->$action($_GET['id'] ?? null);
+    } else {
+        $instancia->$action();
+    }
+} elseif ($controller === 'usuario') {
+    $instancia = new UsuarioController();
+    $instancia->$action();
 }
