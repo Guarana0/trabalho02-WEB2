@@ -13,11 +13,13 @@ class Controller {
         return new $classe($pdo);
     }
 
-    public function view($view) {
+    public function view($view, $data = []) {
+        extract($data);
         require __DIR__ . '/../view/' . $view . '.php';
     }
 
     public function paginaNaoEncontrada() {
         $this->view('erro404');
+        
     }
 }

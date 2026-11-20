@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/Pacote.php';
 require_once __DIR__ . '/Model.php';
 
 class PacoteModel extends Model{
