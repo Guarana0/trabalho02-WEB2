@@ -1,147 +1,117 @@
 <?php
 
-require_once __DIR__ . '/../model/Pacote.php';
-
-class PacoteController extends Controller {
-    // isso aqui funciona igual as rotas do nestjs, so usar a função
-    public function index() {
-        $pacotes = $this->Model('PacoteModel');
-        $data = $pacotes->listarTodosOsPacotes();
-        $this->view('pacotes/index', ['pacotes' => $data]);
+class PacoteController extends Controller
+{
+    public function inicio()
+    {
+        $pacotes = $this->model('PacoteModel')->listarTodosOsPacotes();
+        $this->render('inicio', ['pacotes' => $pacotes]);
     }
 
-    public function mostrar($id = null) {
-        if (is_numeric($id)) {
-            $pacotes = $this->Model('PacoteModel');
-            $data = $pacotes->listarUm((int) $id);
+    public function listar()
+    {
+        $categoria = $_GET['categoria'] ?? 'todos';
+        $pacotes = $this->model('PacoteModel')->listarPorCategoria($categoria);
+        $this->render('pacotes', ['pacotes' => $pacotes, 'categoria' => $categoria]);
+    }
 
-            if ($data === null) {
-                $this->paginaNaoEncontrada();
-                return;
-            }
-
-            $this->view('pacotes/mostrar', ['pacote' => $data]);
-        } else {
+    public function detalhes()
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $pacote = $this->model('PacoteModel')->listarUm((int) $id);
+        if (!$pacote) {
             $this->paginaNaoEncontrada();
         }
+        $this->render('detalhes', ['pacote' => $pacote]);
     }
 
-    public function criar($pacote = null, $usuarioId = null) {
-        $usuarioId = $usuarioId ?? ($_SESSION['usuario_id'] ?? null);
+    public function adminListar()
+    {
+        $this->exigirPerfil('admin');
+        $pacotes = $this->model('PacoteModel')->listarTodosOsPacotes();
+        $this->render('admin_pacotes', ['pacotes' => $pacotes]);
+    }
 
-        if (!is_numeric($usuarioId)) {
-            http_response_code(403);
-            echo 'Você precisa estar logado para cadastrar pacotes.';
+    public function adminCriar()
+    {
+        $this->exigirPerfil('admin');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->render('admin_pacote_form', ['pacote' => null]);
             return;
+        }
+
+        $pacote = $this->pacoteDoPost();
+        if (!$pacote) {
+            $this->render('admin_pacote_form', ['pacote' => null, 'erro' => 'Preencha todos os campos.']);
+            return;
+        }
+
+        $model = $this->model('PacoteModel');
+        if ($model->cadastrarPacote($pacote, (int) $_SESSION['usuario_id'])) {
+            $this->mensagem('Pacote cadastrado com sucesso.');
+            $this->redirecionar('admin_pacotes');
+        }
+        $this->render('admin_pacote_form', ['pacote' => null, 'erro' => 'Não foi possível cadastrar.']);
+    }
+
+    public function adminEditar()
+    {
+        $this->exigirPerfil('admin');
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $model = $this->model('PacoteModel');
+        $pacote = $model->listarUm((int) $id);
+
+        if (!$pacote) {
+            $this->paginaNaoEncontrada();
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->view('pacotes/criar');
+            $this->render('admin_pacote_form', ['pacote' => $pacote]);
             return;
         }
 
-        $pacote = $pacote ?? $this->pacoteDoPost();
-        if ($pacote === null) {
-            $this->view('pacotes/criar', ['erro' => 'Preencha todos os campos corretamente.']);
+        $novoPacote = $this->pacoteDoPost((int) $id);
+        if (!$novoPacote) {
+            $this->render('admin_pacote_form', ['pacote' => $pacote, 'erro' => 'Preencha todos os campos.']);
             return;
         }
 
-        $pacotes = $this->Model('PacoteModel');
-        $sucesso = $pacotes->cadastrarPacote($pacote, (int) $usuarioId);
-
-        $this->view('pacotes/criar', [
-            'pacote' => $pacote,
-            'sucesso' => $sucesso,
-            'mensagem' => $sucesso
-                ? 'Pacote cadastrado com sucesso.'
-                : 'Não foi possível cadastrar o pacote. Você precisa ser administrador.'
-        ]);
+        if ($model->editarPacote((int) $id, $novoPacote, (int) $_SESSION['usuario_id'])) {
+            $this->mensagem('Pacote alterado com sucesso.');
+            $this->redirecionar('admin_pacotes');
+        }
+        $this->render('admin_pacote_form', ['pacote' => $pacote, 'erro' => 'Não foi possível alterar.']);
     }
 
-    public function editar($id = null, $novoPacote = null, $usuarioId = null) {
-        $usuarioId = $usuarioId ?? ($_SESSION['usuario_id'] ?? null);
-
-        if (!is_numeric($id) || !is_numeric($usuarioId)) {
-            $this->paginaNaoEncontrada();
-            return;
-        }
-
+    public function adminExcluir()
+    {
+        $this->exigirPerfil('admin');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $pacotes = $this->Model('PacoteModel');
-            $pacote = $pacotes->listarUm((int) $id);
-
-            if ($pacote === null) {
-                $this->paginaNaoEncontrada();
-                return;
-            }
-
-            $this->view('pacotes/editar', ['pacote' => $pacote]);
-            return;
-        }
-
-        $novoPacote = $novoPacote ?? $this->pacoteDoPost((int) $id);
-        if ($novoPacote === null) {
-            $this->view('pacotes/editar', ['erro' => 'Preencha todos os campos corretamente.']);
-            return;
-        }
-
-        $pacotes = $this->Model('PacoteModel');
-        $sucesso = $pacotes->editarPacote((int) $id, $novoPacote, (int) $usuarioId);
-
-        $this->view('pacotes/editar', [
-            'pacote' => $novoPacote,
-            'sucesso' => $sucesso,
-            'mensagem' => $sucesso
-                ? 'Pacote alterado com sucesso.'
-                : 'Não foi possível alterar o pacote. Você precisa ser administrador.'
-        ]);
-    }
-
-    public function deletar($id = null, $usuarioId = null) {
-        $usuarioId = $usuarioId ?? ($_SESSION['usuario_id'] ?? null);
-
-        if (is_numeric($id) && is_numeric($usuarioId)) {
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                $this->view('pacotes/deletar', ['id' => (int) $id]);
-                return;
-            }
-
-            $pacotes = $this->Model('PacoteModel');
-            $sucesso = $pacotes->deletarPacote((int) $id, (int) $usuarioId);
-
-            $this->view('pacotes/deletar', [
-                'sucesso' => $sucesso,
-                'mensagem' => $sucesso
-                    ? 'Pacote excluído com sucesso.'
-                    : 'Não foi possível excluir o pacote. Você precisa ser administrador.'
-            ]);
-        } else {
             $this->paginaNaoEncontrada();
         }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $model = $this->model('PacoteModel');
+        if ($model->deletarPacote((int) $id, (int) $_SESSION['usuario_id'])) {
+            $this->mensagem('Pacote excluído com sucesso.');
+        } else {
+            $this->mensagem('Não foi possível excluir o pacote.');
+        }
+        $this->redirecionar('admin_pacotes');
     }
-    
-    private function pacoteDoPost(?int $id = null): ?Pacote {
+
+    private function pacoteDoPost(?int $id = null)
+    {
         $nome = trim($_POST['nome'] ?? '');
         $descricao = trim($_POST['descricao'] ?? '');
         $imagem = trim($_POST['imagem'] ?? '');
-        $valor = filter_var($_POST['valor'] ?? null, FILTER_VALIDATE_FLOAT);
-        $disponivel = filter_var($_POST['disponivel'] ?? null, FILTER_VALIDATE_INT);
+        $valor = filter_input(INPUT_POST, 'valor', FILTER_VALIDATE_FLOAT);
+        $disponivel = filter_input(INPUT_POST, 'disponivel', FILTER_VALIDATE_INT);
         $categorias = $_POST['categorias'] ?? [];
 
-        if (
-            $nome === ''
-            || $descricao === ''
-            || $imagem === ''
-            || $valor === false
-            || $valor < 0
-            || $disponivel === false
-            || $disponivel < 0
-            || !is_array($categorias)
-        ) {
+        if ($nome === '' || $descricao === '' || $imagem === '' || $valor === false || $valor < 0 || $disponivel === false || $disponivel < 0 || !is_array($categorias)) {
             return null;
         }
-
-        $categorias = array_values(array_filter(array_map('trim', $categorias)));
 
         $pacote = new Pacote($id);
         $pacote->setNome($nome);
@@ -149,9 +119,7 @@ class PacoteController extends Controller {
         $pacote->setValor((float) $valor);
         $pacote->setImagem($imagem);
         $pacote->setQtdDisponivel((int) $disponivel);
-        $pacote->setCategorias($categorias);
-
+        $pacote->setCategorias(array_values($categorias));
         return $pacote;
     }
 }
- 

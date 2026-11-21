@@ -1,10 +1,36 @@
 <?php
-require_once __DIR__ . '/Pacote.php';
-require_once __DIR__ . '/Model.php';
 
-class PacoteModel extends Model{
+class PacoteModel extends Model
+{
+    public function listarPorCategoria(?string $categoria = null): array
+    {
+        if (!$categoria || $categoria === 'todos') {
+            return $this->listarTodosOsPacotes();
+        }
+
+        $sql = "SELECT p.* FROM pacotes p
+                INNER JOIN pacote_categorias pc ON pc.pacote_id = p.id
+                INNER JOIN categorias c ON c.id = pc.categoria_id
+                WHERE c.nome = :categoria
+                ORDER BY p.id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['categoria' => $categoria]);
+        $linhas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pacotes = [];
+        foreach ($linhas as $linha) {
+            $pacote = new Pacote((int) $linha['id']);
+            $pacote->setNome($linha['nome']);
+            $pacote->setDescricao($linha['descricao']);
+            $pacote->setValor((float) $linha['valor']);
+            $pacote->setImagem($linha['imagem']);
+            $pacote->setQtdDisponivel((int) $linha['disponivel']);
+            $pacote->setCategorias($this->buscarCategoriasPorPacote((int) $linha['id']));
+            $pacotes[] = $pacote;
+        }
+        return $pacotes;
+    }
+
     public function listarTodosOsPacotes(): array {
-        // busca todos os pacotes normalmente
         $sql = "SELECT * FROM pacotes";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
@@ -12,7 +38,6 @@ class PacoteModel extends Model{
 
         $pacotes = [];
 
-        // para cada pacote encontrado, monta o objeto e busca as categorias dele
         foreach ($linhas as $linha) {
             $pacote = new Pacote((int) $linha['id']);
             $pacote->setNome($linha['nome']);
@@ -28,14 +53,13 @@ class PacoteModel extends Model{
         return $pacotes;
     }
 
-    public function listarUm(int $id): ?Pacote { //igual no typescript, ou retorna um pacote ou null. Lá é var?: tipoDeDado
+    public function listarUm(int $id): ?Pacote {
         $sql = "SELECT * FROM pacotes WHERE id = :id LIMIT 1";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
         
         $linha = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Se não encontrou nenhum pacote com esse ID, retorna null
         if (!$linha) {
             return null;
         }
@@ -72,10 +96,8 @@ class PacoteModel extends Model{
             return false;
         }
 
-        // pega o id que o banco acabou de gerar para esse pacote
         $pacoteId = (int) $this->pdo->lastInsertId();
 
-        // vincula cada categoria do pacote
         $this->vincularCategoria($pacote, $pacoteId);
         return true;
     }
@@ -107,12 +129,10 @@ class PacoteModel extends Model{
             return false;
         }
 
-        // limpa os vínculos de categorias antigos desse pacote
         $sql = "DELETE FROM pacote_categorias WHERE pacote_id = :pacote_id";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':pacote_id' => $id]);
 
-        // reinsere as novas categorias selecionadas
         $this->vincularCategoria($novoPacote, $id);
 
         return true;
@@ -129,7 +149,6 @@ class PacoteModel extends Model{
         return $stmt->execute([':id' => $id]);
     }
 
-    //funcoes privadas abaixo:
 
     private function ehAdmin(int $usuarioId): bool {
         $sql = "SELECT ehadmin FROM usuarios WHERE id = :id LIMIT 1";

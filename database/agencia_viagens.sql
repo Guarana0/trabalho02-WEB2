@@ -73,6 +73,9 @@ CREATE TABLE `usuarios` (
   `ehadmin` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `ehadmin`) VALUES
+(1, 'Administrador', 'admin@agencia.com', '$2y$12$5bjbO2i6mHZZuvoZPTJT1Ol719cV8Yfx5pvq88AIajD3n6afTJMqS', 1);
+
 CREATE TABLE `usuario_pacotes` (
   `id` int(11) NOT NULL,
   `usuario_id` int(11) NOT NULL,

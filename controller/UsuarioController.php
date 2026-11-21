@@ -1,55 +1,68 @@
 <?php
 
-class UsuarioController extends Controller {
-    public function login() {
+class UsuarioController extends Controller
+{
+    public function cadastro()
+    {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->view('login');
+            $this->render('cadastro', []);
+            return;
+        }
+
+        $nome = trim($_POST['nome'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $senha = $_POST['senha'] ?? '';
+
+        if ($nome === '' || $email === '' || strlen($senha) < 6) {
+            $this->render('cadastro', ['erro' => 'Preencha os dados corretamente. A senha precisa ter 6 caracteres.']);
+            return;
+        }
+
+        $model = $this->model('UsuarioModel');
+        if ($model->emailExiste($email)) {
+            $this->render('cadastro', ['erro' => 'Este e-mail já está cadastrado.']);
+            return;
+        }
+
+        if ($model->cadastrar($nome, $email, $senha)) {
+            $this->mensagem('Cadastro realizado. Faça login.');
+            $this->redirecionar('login');
+        }
+
+        $this->render('cadastro', ['erro' => 'Não foi possível cadastrar.']);
+    }
+
+    public function login()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->render('login', []);
             return;
         }
 
         $email = trim($_POST['email'] ?? '');
         $senha = $_POST['senha'] ?? '';
+        $usuario = $this->model('UsuarioModel')->autenticar($email, $senha);
 
-        if ($email === '' || $senha === '') {
-            $this->view('login', ['erro' => 'Informe o e-mail e a senha.']);
-            return;
-        }
-
-        $usuarioModel = $this->Model('UsuarioModel');
-        $usuario = $usuarioModel->autenticar($email, $senha);
-
-        if ($usuario === false) {
-            $this->view('login', ['erro' => 'E-mail ou senha inválidos.']);
+        if (!$usuario) {
+            $this->render('login', ['erro' => 'E-mail ou senha inválidos.']);
             return;
         }
 
         session_regenerate_id(true);
         $_SESSION['usuario_id'] = (int) $usuario['id'];
         $_SESSION['usuario_nome'] = $usuario['nome'];
-        $_SESSION['usuario_email'] = $email;
+        $_SESSION['usuario_perfil'] = ((int) $usuario['ehadmin'] === 1) ? 'admin' : 'cliente';
 
-        header('Location: index.php');
-        exit();
+        $this->mensagem('Login realizado com sucesso.');
+        $this->redirecionar('inicio');
     }
 
-    public function logout() {
+    public function logout()
+    {
+        $this->exigirLogin();
         $_SESSION = [];
-
-        if (ini_get('session.use_cookies')) {
-            $params = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'],
-                $params['domain'],
-                $params['secure'],
-                $params['httponly']
-            );
-        }
-
         session_destroy();
-        header('Location: index.php?controller=usuario&action=login');
-        exit();
+        header('Location: index.php?acao=inicio');
+        exit;
     }
 }

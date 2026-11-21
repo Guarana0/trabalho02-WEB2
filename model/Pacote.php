@@ -2,9 +2,6 @@
 
 class Pacote {
     private ?int $id;
-    //igual no typescript, é um atributo opcional. Lá é var?: tipoDeDado
-    //o motivo do id ser opcional é que o banco já gera esse id, mas ter ele na classe é útil para algumas consultas.
-    //se o objeto esta sendo criado para ser cadastrado, nao faz sentido exigir id, ao meu ver.
     private string $nome;
     private string $descricao;
     private float $valor;

@@ -2,41 +2,44 @@
 
 session_start();
 
-require_once __DIR__ . '/controller/Controller.php';
-require_once __DIR__ . '/controller/PacoteController.php';
-require_once __DIR__ . '/controller/UsuarioController.php';
+spl_autoload_register(function ($classe) {
+    $pastas = ['model', 'controller'];
+    foreach ($pastas as $pasta) {
+        $arquivo = __DIR__ . '/' . $pasta . '/' . $classe . '.php';
+        if (file_exists($arquivo)) {
+            require $arquivo;
+            return;
+        }
+    }
+});
 
-$controller = $_GET['controller'] ?? 'pacote';
-$action = $_GET['action'] ?? 'index';
+require __DIR__ . '/config/conexao.php';
+
+$acao = $_GET['acao'] ?? 'inicio';
 
 $rotas = [
-    'pacote' => [
-        'index' => 'index',
-        'mostrar' => 'mostrar',
-        'criar' => 'criar',
-        'editar' => 'editar',
-        'deletar' => 'deletar'
-    ],
-    'usuario' => [
-        'login' => 'login',
-        'logout' => 'logout'
-    ]
+    'inicio' => ['PacoteController', 'inicio'],
+    'pacotes' => ['PacoteController', 'listar'],
+    'detalhes' => ['PacoteController', 'detalhes'],
+    'cadastro' => ['UsuarioController', 'cadastro'],
+    'login' => ['UsuarioController', 'login'],
+    'logout' => ['UsuarioController', 'logout'],
+    'admin_pacotes' => ['PacoteController', 'adminListar'],
+    'admin_pacote_criar' => ['PacoteController', 'adminCriar'],
+    'admin_pacote_editar' => ['PacoteController', 'adminEditar'],
+    'admin_pacote_excluir' => ['PacoteController', 'adminExcluir'],
+    'solicitacao_criar' => ['SolicitacaoController', 'criar'],
+    'minhas_solicitacoes' => ['SolicitacaoController', 'listar'],
+    'solicitacao_cancelar' => ['SolicitacaoController', 'cancelar']
 ];
 
-if (!isset($rotas[$controller][$action])) {
+if (!isset($rotas[$acao])) {
     http_response_code(404);
-    exit('Página não encontrada.');
+    require __DIR__ . '/view/erro404_view.php';
+    exit;
 }
 
-if ($controller === 'pacote') {
-    $instancia = new PacoteController();
-
-    if (in_array($action, ['mostrar', 'editar', 'deletar'], true)) {
-        $instancia->$action($_GET['id'] ?? null);
-    } else {
-        $instancia->$action();
-    }
-} elseif ($controller === 'usuario') {
-    $instancia = new UsuarioController();
-    $instancia->$action();
-}
+$classe = $rotas[$acao][0];
+$metodo = $rotas[$acao][1];
+$controlador = new $classe();
+$controlador->$metodo();
