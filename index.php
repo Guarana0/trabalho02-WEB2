@@ -2,16 +2,21 @@
 
 session_start();
 
-spl_autoload_register(function ($classe) {
+function carregarClasse($classe)
+{
     $pastas = ['model', 'controller'];
+
     foreach ($pastas as $pasta) {
         $arquivo = __DIR__ . '/' . $pasta . '/' . $classe . '.php';
+
         if (file_exists($arquivo)) {
             require $arquivo;
             return;
         }
     }
-});
+}
+
+spl_autoload_register('carregarClasse');
 
 require __DIR__ . '/config/conexao.php';
 

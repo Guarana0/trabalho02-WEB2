@@ -119,7 +119,7 @@ class PacoteController extends Controller
         $pacote->setValor((float) $valor);
         $pacote->setImagem($imagem);
         $pacote->setQtdDisponivel((int) $disponivel);
-        $pacote->setCategorias(array_values($categorias));
+        $pacote->setCategorias($categorias);
         return $pacote;
     }
 }

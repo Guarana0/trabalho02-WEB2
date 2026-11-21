@@ -51,7 +51,11 @@ class UsuarioController extends Controller
         session_regenerate_id(true);
         $_SESSION['usuario_id'] = (int) $usuario['id'];
         $_SESSION['usuario_nome'] = $usuario['nome'];
-        $_SESSION['usuario_perfil'] = ((int) $usuario['ehadmin'] === 1) ? 'admin' : 'cliente';
+        if ((int) $usuario['ehadmin'] === 1) {
+            $_SESSION['usuario_perfil'] = 'admin';
+        } else {
+            $_SESSION['usuario_perfil'] = 'cliente';
+        }
 
         $this->mensagem('Login realizado com sucesso.');
         $this->redirecionar('inicio');

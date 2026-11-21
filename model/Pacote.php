@@ -1,7 +1,7 @@
 <?php
 
 class Pacote {
-    private ?int $id;
+    private $id;
     private string $nome;
     private string $descricao;
     private float $valor;
@@ -9,11 +9,11 @@ class Pacote {
     private int $qtdDisponivel;
     private array $categorias = [];
 
-    public function __construct(?int $id = null) {
+    public function __construct($id = null) {
         $this->id = $id;
     }
 
-    public function getId(): ?int
+    public function getId()
     {
         return $this->id;
     }

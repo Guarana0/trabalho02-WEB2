@@ -24,7 +24,11 @@
                 <p><?= htmlspecialchars($pacote->getDescricao()) ?></p>
                 <p><strong>R$ <?= number_format($pacote->getValor(), 2, ',', '.') ?></strong></p>
 
-                <p><?= $pacote->getQtdDisponivel() > 0 ? 'Disponível' : 'Esgotado' ?></p>
+                <?php if ($pacote->getQtdDisponivel() > 0): ?>
+                    <p>Disponível</p>
+                <?php else: ?>
+                    <p>Esgotado</p>
+                <?php endif; ?>
 
                 <a class="botao" href="index.php?acao=detalhes&amp;id=<?= $pacote->getId() ?>">
                     Ver detalhes

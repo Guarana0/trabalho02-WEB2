@@ -2,7 +2,7 @@
 
 class PacoteModel extends Model
 {
-    public function listarPorCategoria(?string $categoria = null): array
+    public function listarPorCategoria($categoria = null)
     {
         if (!$categoria || $categoria === 'todos') {
             return $this->listarTodosOsPacotes();
@@ -53,7 +53,8 @@ class PacoteModel extends Model
         return $pacotes;
     }
 
-    public function listarUm(int $id): ?Pacote {
+    public function listarUm(int $id)
+    {
         $sql = "SELECT * FROM pacotes WHERE id = :id LIMIT 1";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':id' => $id]);

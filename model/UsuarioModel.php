@@ -2,7 +2,7 @@
 
 class UsuarioModel extends Model
 {
-    public function autenticar(string $email, string $senha): array|false
+    public function autenticar(string $email, string $senha)
     {
         $sql = "SELECT id, nome, email, senha, ehadmin FROM usuarios WHERE email = :email";
         $stmt = $this->pdo->prepare($sql);
