@@ -1,8 +1,7 @@
-<!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= htmlspecialchars($pacote->getNome()) ?></title><link rel="stylesheet" href="css/estilo.css"></head>
-<body>
-<nav class="navbar"><div class="logo">CEFETUR</div><div><a href="index.php?acao=inicio">Início</a><a href="index.php?acao=pacotes">Pacotes</a><?php if (!empty($usuario_id)): ?><a href="index.php?acao=logout">Sair</a><?php else: ?><a href="index.php?acao=login">Entrar</a><?php endif; ?></div></nav>
+<?php require __DIR__ . '/../requires/header.php'; ?>
+
+
+
 <div class="container">
     <?php if (!empty($mensagem)): ?><p class="alerta"><?= htmlspecialchars($mensagem) ?></p><?php endif; ?>
     <?php if (!empty($erro)): ?><p class="erro"><?= htmlspecialchars($erro) ?></p><?php endif; ?>
@@ -33,5 +32,6 @@
         </div>
     </div>
 </div>
-</body>
-</html>
+
+
+<?php require __DIR__ . '/../requires/footer.php'; ?>

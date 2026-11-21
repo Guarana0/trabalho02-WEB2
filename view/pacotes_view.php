@@ -1,8 +1,7 @@
-<!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pacotes - CEFETUR</title><link rel="stylesheet" href="css/estilo.css"></head>
-<body>
-<nav class="navbar"><div class="logo">CEFETUR</div><div><a href="index.php?acao=inicio">Início</a><a href="index.php?acao=pacotes">Pacotes</a><?php if (!empty($usuario_id)): ?><a href="index.php?acao=logout">Sair</a><?php else: ?><a href="index.php?acao=login">Entrar</a><?php endif; ?></div></nav>
+<?php require __DIR__ . '/../requires/header.php'; ?>
+
+
+
 <div class="container">
     <h2 class="titulo">Filtrar por categoria</h2>
     <p class="titulo"><a class="botao botao-claro" href="index.php?acao=pacotes&amp;categoria=todos">Todos</a> <a class="botao botao-claro" href="index.php?acao=pacotes&amp;categoria=praia">Praia</a> <a class="botao botao-claro" href="index.php?acao=pacotes&amp;categoria=cidade">Cidade</a> <a class="botao botao-claro" href="index.php?acao=pacotes&amp;categoria=natureza">Natureza</a></p>
@@ -21,5 +20,6 @@
         <?php endforeach; ?>
     </div>
 </div>
-</body>
-</html>
+
+
+<?php require __DIR__ . '/../requires/footer.php'; ?>

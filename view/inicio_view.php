@@ -1,30 +1,4 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CEFETUR - Agência de Viagens</title>
-    <link rel="stylesheet" href="css/estilo.css">
-</head>
-<body>
-<nav class="navbar">
-    <div class="logo">CEFETUR</div>
-    <div>
-        <a href="index.php?acao=inicio">Início</a>
-        <a href="index.php?acao=pacotes">Pacotes</a>
-        <?php if (!empty($usuario_id)): ?>
-            <?php if ($usuario_perfil === 'admin'): ?>
-                <a href="index.php?acao=admin_pacotes">Gerenciar</a>
-            <?php else: ?>
-                <a href="index.php?acao=minhas_solicitacoes">Minhas solicitações</a>
-            <?php endif; ?>
-            <a href="index.php?acao=logout">Sair</a>
-        <?php else: ?>
-            <a href="index.php?acao=login">Entrar</a>
-            <a href="index.php?acao=cadastro">Cadastrar</a>
-        <?php endif; ?>
-    </div>
-</nav>
+<?php require __DIR__ . '/../requires/header.php'; ?>
 
 <div class="container">
     <?php if (!empty($mensagem)): ?>
@@ -102,5 +76,4 @@ setInterval(function () {
     mudarSlide(1);
 }, 2000);
 </script>
-</body>
-</html>
+<?php require __DIR__ . '/../requires/footer.php'; ?>
