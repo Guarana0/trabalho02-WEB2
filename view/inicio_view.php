@@ -32,17 +32,18 @@
     <?php endif; ?>
 
     <div class="carrossel">
-        <?php $contador = 0; ?>
-        <?php foreach ($pacotes as $pacote): ?>
-            <?php if ($contador < 3): ?>
-                <img src="img/<?= htmlspecialchars($pacote->getImagem()) ?>" alt="<?= htmlspecialchars($pacote->getNome()) ?>">
-                <?php $contador++; ?>
-            <?php endif; ?>
-        <?php endforeach; ?>
+        <div class="slides">
+            <img class="slide ativo" src="img/Salvador_img.jpg" alt="Salvador">
+            <img class="slide" src="img/Rio_img.jpg" alt="Rio de Janeiro">
+            <img class="slide" src="img/Amazonas_img.jpg" alt="Amazonas">
+            <img class="slide" src="img/Gramado_img.jpg" alt="Gramado">
+        </div>
+        <button class="carrossel-anterior" type="button" onclick="mudarSlide(-1)">‹</button>
+        <button class="carrossel-proximo" type="button" onclick="mudarSlide(1)">›</button>
     </div>
 
     <div class="introducao">
-        <div></div>
+        <div><img src="img/PessoasFazendoTurismo.jpeg" alt="Pessoas fazendo turismo"></div>
         <div>
             <h1>Transforme sua viagem com a nossa agência</h1>
             <p>Somos uma agência de viagens criada para transformar sonhos em experiências inesquecíveis, oferecendo destinos incríveis, preços acessíveis e atendimento de qualidade.</p>
@@ -71,5 +72,35 @@
         <?php endforeach; ?>
     </div>
 </div>
+<script>
+let slideAtual = 0;
+let slides = document.querySelectorAll('.slide');
+
+function mostrarSlide(posicao) {
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].classList.remove('ativo');
+    }
+
+    slideAtual = posicao;
+
+    if (slideAtual >= slides.length) {
+        slideAtual = 0;
+    }
+
+    if (slideAtual < 0) {
+        slideAtual = slides.length - 1;
+    }
+
+    slides[slideAtual].classList.add('ativo');
+}
+
+function mudarSlide(valor) {
+    mostrarSlide(slideAtual + valor);
+}
+
+setInterval(function () {
+    mudarSlide(1);
+}, 2000);
+</script>
 </body>
 </html>

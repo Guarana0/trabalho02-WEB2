@@ -11,10 +11,16 @@ body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; color: #1
 .botao { display: inline-block; border: 0; border-radius: 6px; background: var(--azul-escuro); color: white; padding: 10px 16px; text-decoration: none; cursor: pointer; }
 .botao-claro { background: white; color: var(--azul-escuro); border: 1px solid var(--azul-escuro); }
 .botao-verde { background: #198754; }
-.carrossel { height: 420px; overflow: hidden; border-radius: 10px; }
-.carrossel img { width: 100%; height: 420px; object-fit: cover; }
+.carrossel { height: 420px; overflow: hidden; border-radius: 10px; position: relative; }
+.slides { height: 420px; }
+.slide { width: 100%; height: 420px; object-fit: cover; display: none; }
+.slide.ativo { display: block; }
+.carrossel-anterior, .carrossel-proximo { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #ffffffcc; color: #18324b; font-size: 30px; cursor: pointer; }
+.carrossel-anterior { left: 18px; }
+.carrossel-proximo { right: 18px; }
 .introducao { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; margin: 50px 0; }
-.introducao div { background: linear-gradient(135deg, #dbeafe, #bfdbfe); height: 260px; border-radius: 10px; }
+.introducao div { height: 260px; border-radius: 10px; }
+.introducao img { width: 100%; height: 260px; object-fit: cover; border-radius: 10px; }
 .titulo { text-align: center; }
 .alerta { background: #d1fae5; border: 1px solid #6ee7b7; padding: 12px; margin: 15px 0; border-radius: 6px; }
 .erro { background: #fee2e2; border: 1px solid #fca5a5; padding: 12px; margin: 15px 0; border-radius: 6px; }
