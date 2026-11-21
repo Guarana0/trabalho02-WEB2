@@ -20,7 +20,8 @@
         <div><img src="img/PessoasFazendoTurismo.jpeg" alt="Pessoas fazendo turismo"></div>
         <div>
             <h1>Transforme sua viagem com a nossa agência</h1>
-            <p>Somos uma agência de viagens criada para transformar sonhos em experiências inesquecíveis, oferecendo destinos incríveis, preços acessíveis e atendimento de qualidade.</p>
+            <p>Somos uma agência de viagens criada para transformar sonhos em experiências inesquecíveis, 
+                oferecendo destinos incríveis, preços acessíveis e atendimento de qualidade.</p>
         </div>
     </div>
 
