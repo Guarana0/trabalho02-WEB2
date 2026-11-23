@@ -2,6 +2,14 @@
 
 class PacoteModel extends Model
 {
+    public function listarCategorias(): array
+    {
+        $sql = "SELECT id, nome FROM categorias ORDER BY nome ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function listarPorCategoria($categoria = null)
     {
         if (!$categoria || $categoria === 'todos') {
@@ -163,20 +171,34 @@ class PacoteModel extends Model
     }
 
     private function vincularCategoria(Pacote $pacote, int $pacoteId): void {
-        foreach ($pacote->getCategorias() as $nomeCategoria) {
-            $sql = "SELECT id FROM categorias WHERE nome = :nome LIMIT 1";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute([':nome' => strtolower(trim($nomeCategoria))]);
-            
-            $categoria = $stmt->fetch(PDO::FETCH_ASSOC);
+        foreach ($pacote->getCategorias() as $itemCategoria) {
+            $categoriaId = null;
 
-            if ($categoria) {
+            if (is_numeric($itemCategoria)) {
+                $sql = "SELECT id FROM categorias WHERE id = :id LIMIT 1";
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute([':id' => (int) $itemCategoria]);
+                $categoria = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($categoria) {
+                    $categoriaId = (int) $categoria['id'];
+                }
+            } else {
+                $sql = "SELECT id FROM categorias WHERE nome = :nome LIMIT 1";
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute([':nome' => strtolower(trim((string) $itemCategoria))]);
+                $categoria = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($categoria) {
+                    $categoriaId = (int) $categoria['id'];
+                }
+            }
+
+            if ($categoriaId !== null) {
                 $sql = "INSERT INTO pacote_categorias (pacote_id, categoria_id) 
                                VALUES (:pacote_id, :categoria_id)";
                 $stmtVincula = $this->pdo->prepare($sql);
                 $stmtVincula->execute([
                     ':pacote_id'    => $pacoteId,
-                    ':categoria_id' => $categoria['id']
+                    ':categoria_id' => $categoriaId
                 ]);
             }
         }

@@ -1,5 +1,21 @@
 <?php require __DIR__ . '/../requires/header.php'; ?>
 
+<?php
+$pacote = $pacote ?? null;
+$categoriasSelecionadas = array_map('intval', $categoriasSelecionadas ?? []);
+if ($pacote && empty($categoriasSelecionadas) && method_exists($pacote, 'getCategorias')) {
+    foreach ((array) $pacote->getCategorias() as $cat) {
+        if (is_array($cat) && isset($cat['id'])) {
+            $categoriasSelecionadas[] = (int) $cat['id'];
+        } elseif (is_object($cat) && method_exists($cat, 'getId')) {
+            $categoriasSelecionadas[] = (int) $cat->getId();
+        } elseif (is_numeric($cat)) {
+            $categoriasSelecionadas[] = (int) $cat;
+        }
+    }
+}
+?>
+
 <div class="container">
     <form class="formulario card" method="post">
         <?php if ($pacote): ?>
@@ -47,12 +63,31 @@
             <input type="number" name="disponivel" min="0" value="" required>
         <?php endif; ?>
 
-        <label>Categorias</label>
-        <select name="categorias[]" multiple>
-            <option value="praia">Praia</option>
-            <option value="cidade">Cidade</option>
-            <option value="natureza">Natureza</option>
-        </select>
+        <div class="mb-3">
+            <label class="form-label d-block">Categorias</label>
+            <div class="d-flex flex-wrap gap-2">
+                <?php foreach ($categorias ?? [] as $categoria): ?>
+                    <?php
+                    $catId = is_array($categoria) ? (int) $categoria['id'] : (int) $categoria->getId();
+                    $catNome = is_array($categoria) ? (string) $categoria['nome'] : (string) $categoria->getNome();
+                    $marcado = in_array($catId, $categoriasSelecionadas, true);
+                    $inputId = 'cat_' . $catId;
+                    ?>
+                    <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="<?= $inputId ?>"
+                        name="categorias[]"
+                        value="<?= $catId ?>"
+                        autocomplete="off"
+                        <?= $marcado ? 'checked' : '' ?>
+                    >
+                    <label class="btn btn-outline-primary rounded-pill px-3" for="<?= $inputId ?>">
+                        <?= htmlspecialchars($catNome) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
         <button class="botao" type="submit">Salvar</button>
     </form>

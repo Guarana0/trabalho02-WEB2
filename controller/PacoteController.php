@@ -35,23 +35,39 @@ class PacoteController extends Controller
     public function adminCriar()
     {
         $this->exigirPerfil('admin');
+        $model = $this->model('PacoteModel');
+        $categorias = $this->buscarCategorias($model);
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->render('admin_pacote_form', ['pacote' => null]);
+            $this->render('admin_pacote_form', [
+                'pacote' => null,
+                'categorias' => $categorias,
+                'categoriasSelecionadas' => []
+            ]);
             return;
         }
 
         $pacote = $this->pacoteDoPost();
         if (!$pacote) {
-            $this->render('admin_pacote_form', ['pacote' => null, 'erro' => 'Preencha todos os campos.']);
+            $this->render('admin_pacote_form', [
+                'pacote' => null,
+                'categorias' => $categorias,
+                'categoriasSelecionadas' => [],
+                'erro' => 'Preencha todos os campos.'
+            ]);
             return;
         }
 
-        $model = $this->model('PacoteModel');
         if ($model->cadastrarPacote($pacote, (int) $_SESSION['usuario_id'])) {
             $this->mensagem('Pacote cadastrado com sucesso.');
             $this->redirecionar('admin_pacotes');
         }
-        $this->render('admin_pacote_form', ['pacote' => null, 'erro' => 'Não foi possível cadastrar.']);
+        $this->render('admin_pacote_form', [
+            'pacote' => null,
+            'categorias' => $categorias,
+            'categoriasSelecionadas' => (array) $pacote->getCategorias(),
+            'erro' => 'Não foi possível cadastrar.'
+        ]);
     }
 
     public function adminEditar()
@@ -65,14 +81,26 @@ class PacoteController extends Controller
             $this->paginaNaoEncontrada();
         }
 
+        $categorias = $this->buscarCategorias($model);
+        $categoriasSelecionadas = $this->extrairIdsCategorias($pacote);
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->render('admin_pacote_form', ['pacote' => $pacote]);
+            $this->render('admin_pacote_form', [
+                'pacote' => $pacote,
+                'categorias' => $categorias,
+                'categoriasSelecionadas' => $categoriasSelecionadas
+            ]);
             return;
         }
 
         $novoPacote = $this->pacoteDoPost((int) $id);
         if (!$novoPacote) {
-            $this->render('admin_pacote_form', ['pacote' => $pacote, 'erro' => 'Preencha todos os campos.']);
+            $this->render('admin_pacote_form', [
+                'pacote' => $pacote,
+                'categorias' => $categorias,
+                'categoriasSelecionadas' => $categoriasSelecionadas,
+                'erro' => 'Preencha todos os campos.'
+            ]);
             return;
         }
 
@@ -80,7 +108,12 @@ class PacoteController extends Controller
             $this->mensagem('Pacote alterado com sucesso.');
             $this->redirecionar('admin_pacotes');
         }
-        $this->render('admin_pacote_form', ['pacote' => $pacote, 'erro' => 'Não foi possível alterar.']);
+        $this->render('admin_pacote_form', [
+            'pacote' => $pacote,
+            'categorias' => $categorias,
+            'categoriasSelecionadas' => (array) $novoPacote->getCategorias(),
+            'erro' => 'Não foi possível alterar.'
+        ]);
     }
 
     public function adminExcluir()
@@ -98,6 +131,46 @@ class PacoteController extends Controller
             $this->mensagem('Não foi possível excluir o pacote.');
         }
         $this->redirecionar('admin_pacotes');
+    }
+
+    private function buscarCategorias(object $pacoteModel): array
+    {
+        if (method_exists($pacoteModel, 'listarCategorias')) {
+            return (array) $pacoteModel->listarCategorias();
+        }
+
+        if (class_exists('CategoriaModel')) {
+            $catModel = $this->model('CategoriaModel');
+            foreach (['listarTodas', 'listarTodos', 'buscarTodos'] as $metodo) {
+                if (method_exists($catModel, $metodo)) {
+                    return (array) $catModel->$metodo();
+                }
+            }
+        }
+
+        return [];
+    }
+
+    private function extrairIdsCategorias(object $pacote): array
+    {
+        if (!method_exists($pacote, 'getCategorias')) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ((array) $pacote->getCategorias() as $cat) {
+            if (is_array($cat) && isset($cat['id'])) {
+                $ids[] = (int) $cat['id'];
+            } elseif (is_array($cat) && isset($cat['categoria_id'])) {
+                $ids[] = (int) $cat['categoria_id'];
+            } elseif (is_object($cat) && method_exists($cat, 'getId')) {
+                $ids[] = (int) $cat->getId();
+            } elseif (is_numeric($cat)) {
+                $ids[] = (int) $cat;
+            }
+        }
+
+        return $ids;
     }
 
     private function pacoteDoPost(?int $id = null)

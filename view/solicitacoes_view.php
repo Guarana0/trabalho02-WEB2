@@ -11,17 +11,19 @@
         <?php foreach ($solicitacoes as $solicitacao): ?>
             <div class="card">
                 <h3><?= htmlspecialchars($solicitacao['nome']) ?></h3>
-                <p>Quantidade: <?= $solicitacao['quantidade'] ?></p>
-                <p>Início: <?= htmlspecialchars($solicitacao['data_inicio']) ?></p>
-                <p>Término: <?= htmlspecialchars($solicitacao['data_fim']) ?></p>
-                <p>Status: <?= htmlspecialchars($solicitacao['status']) ?></p>
-
-                <?php if ($solicitacao['status'] === 'ativa'): ?>
-                    <form method="post" action="index.php?acao=solicitacao_cancelar">
-                        <input type="hidden" name="id" value="<?= $solicitacao['id'] ?>">
-                        <button class="botao" type="submit">Cancelar</button>
-                    </form>
+                <p>Quantidade: <?= (int) ($solicitacao['quantidade'] ?? 1) ?></p>
+                <p>Valor: R$ <?= number_format((float) $solicitacao['valor'], 2, ',', '.') ?></p>
+                <?php if (!empty($solicitacao['data_reserva'])): ?>
+                    <p>Data da reserva: <?= htmlspecialchars($solicitacao['data_reserva']) ?></p>
                 <?php endif; ?>
+                <?php if (!empty($solicitacao['observacoes'])): ?>
+                    <p>Observações: <?= htmlspecialchars($solicitacao['observacoes']) ?></p>
+                <?php endif; ?>
+
+                <form method="post" action="index.php?acao=solicitacao_cancelar">
+                    <input type="hidden" name="id" value="<?= (int) $solicitacao['id'] ?>">
+                    <button class="botao" type="submit">Cancelar</button>
+                </form>
             </div>
         <?php endforeach; ?>
     </div>
