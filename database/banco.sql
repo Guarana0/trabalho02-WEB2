@@ -7,9 +7,6 @@
 -- Versão do servidor: 10.4.32-MariaDB
 -- Versão do PHP: 8.0.30
 
-CREATE DATABASE IF NOT EXISTS `agencia_viagens` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `agencia_viagens`;
-
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
